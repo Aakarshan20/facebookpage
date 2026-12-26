@@ -86,7 +86,7 @@
 
     <!-- 新增：Bucket4j 單機記憶體限流。7.x 為最後支援 Java 8 的主線；8.x 需 Java 17，勿用 -->
     <dependency>
-        <groupId>com.bucket4j</groupId>
+        <groupId>com.github.vladimir-bukhtoyarov</groupId>
         <artifactId>bucket4j-core</artifactId>
         <version>7.6.0</version>
     </dependency>

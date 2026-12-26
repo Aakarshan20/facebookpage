@@ -416,7 +416,7 @@ CREATE INDEX ix_prt_expired_at ON password_reset_token (expired_at);
    - `spring-security-crypto`（**不**引入 `spring-boot-starter-security`，避免自動啟用登入/CSRF）
    - `mysql-connector-j`（runtime，資料庫 `facebookpage_dev`）
    - `org.flywaydb:flyway-core` 與 `org.flywaydb:flyway-mysql`（MySQL 語法 migration）
-   - `com.bucket4j:bucket4j-core:7.6.0`（以 Maven 實際解析結果為準；Java 8 相容）
+   - `com.github.vladimir-bukhtoyarov:bucket4j-core:7.6.0`（以 Maven 實際解析結果為準；Java 8 相容）
    - **不引入 `com.h2database:h2`**（本次決策：不使用 H2、不使用 `@DataJpaTest`）
 
 2. **設定檔**（application.properties，**只寫佔位符，不可寫入或印出實際密碼**）：
