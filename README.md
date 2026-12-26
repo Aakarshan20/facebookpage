@@ -40,13 +40,13 @@ facebook.page-access-token=你的_PAGE_ACCESS_TOKEN
 
     curl -X POST http://localhost:8080/api/fb/publish
 
-    預期回傳： "發送排程請求完成！"（詳細回應請至 IDE Console 控制台查看日誌）
+    預期回傳： "發送請求完成！請看 IDE 控制台日誌。"（詳細回應請至 IDE Console 控制台查看日誌）
 
 2. 查詢目前已排程的文章清單
 
     功能： 向 Facebook 查詢目前粉專後台「已排程但尚未發布」的所有貼文列表、排程時間戳記與內容。
 
-    路由： GET /api/fb/scheduled
+    路由： GET /api/fb/scheduledList
 
     PowerShell 測試指令：
     PowerShell
@@ -56,13 +56,13 @@ facebook.page-access-token=你的_PAGE_ACCESS_TOKEN
     Git Bash / Linux cURL 測試指令：
     Bash
 
-    curl http://localhost:8080/api/fb/scheduled
+    curl curl http://localhost:8080/api/fb/scheduledList
 
     預期回傳： "查詢完成！請看 IDE 控制台日誌。"
 
 🪵 控制台日誌說明 (IDE Console)
 
-當你透過上述指令觸發 GET /api/fb/scheduled 查詢時，請回到 IntelliJ IDEA 的 Console 視窗，系統會印出格式如下的 Facebook 原生 JSON 資料：
+當你透過上述指令觸發 GET /api/fb/scheduledList 查詢時，請回到 IntelliJ IDEA 的 Console 視窗，系統會印出格式如下的 Facebook 原生 JSON 資料：
 JSON
 
 ====== 目前已排程文章清單 ======
