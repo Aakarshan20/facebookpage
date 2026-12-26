@@ -138,7 +138,7 @@ spring.mail.properties.mail.smtp.starttls.enable=${SPRING_MAIL_STARTTLS:false}
 
 # ===== 自訂參數：密碼重設 =====
 app.password-reset.token-ttl-minutes=30
-app.password-reset.frontend-base-url=${APP_FRONTEND_BASE_URL:http://localhost:8080/reset-password.html}
+app.password-reset.frontend-base-url=${APP_FRONTEND_BASE_URL:http://localhost:8080}
 app.password-reset.mail-from=${APP_MAIL_FROM:no-reply@example.com}
 app.password-reset.mail-subject=重設密碼通知
 
@@ -999,7 +999,7 @@ docker run -d --name mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit
 | `SPRING_MAIL_PASSWORD` | SMTP 密碼（Mailpit 空） | 空 |
 | `SPRING_MAIL_SMTP_AUTH` | 是否 SMTP AUTH | `false` |
 | `SPRING_MAIL_STARTTLS` | 是否 STARTTLS | `false` |
-| `APP_FRONTEND_BASE_URL` | 重設頁基底 URL（連結前綴） | `http://localhost:8080/reset-password.html` |
+| `APP_FRONTEND_BASE_URL` | 重設頁基底 URL（連結前綴） | `http://localhost:8080` |
 | `APP_MAIL_FROM` | 寄件者位址 | `no-reply@example.com` |
 
 ### 13.5 其他
@@ -1054,7 +1054,7 @@ docker run -d --name mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit
 | 2 | Bucket4j 版本 | `bucket4j-core:7.6.0`（Java 8 相容），以 Maven 實際解析結果為準 |
 | 3 | 「新密碼不得與舊密碼相同」 | **不實作** |
 | 4 | 全域 Token 驗證失敗 100/min 告警 | **不實作** |
-| 5 | `APP_FRONTEND_BASE_URL` | 本機 `http://localhost:8080`（重設頁由本服務提供：`http://localhost:8080/reset-password.html`） |
+| 5 | `APP_FRONTEND_BASE_URL` | 本機 `http://localhost:8080`（程式組合 `/reset-password.html`） |
 | 6 | 寄件者 `from` 與信件格式 | 預設 `no-reply@example.com`，可用環境變數覆蓋；**純文字**信件 |
 | 7 | `afterCommit` 寄信 | **保留 afterCommit，寄信改為非同步（async）**：`@EnableAsync` 啟用、`@Async` 方法放在**獨立 bean**（`PasswordResetMailSender`，見 §7.3），避免從回應時間猜出 email 是否存在 |
 | 8 | 時間欄位型別 | **`DATETIME`**（非 `TIMESTAMP`），避免部分 MySQL 設定下 TIMESTAMP 欄位被自動更新；時間統一由**程式以 UTC** 處理 |

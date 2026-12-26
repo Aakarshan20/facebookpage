@@ -33,8 +33,9 @@ public class LocalMemberSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
         String email = System.getenv("LOCAL_TEST_MEMBER_EMAIL");
-        if (email == null || email.trim().isEmpty()) {
-            log.info("LOCAL_TEST_MEMBER_EMAIL 未設定，略過測試會員建立");
+        String password = System.getenv("LOCAL_TEST_MEMBER_PASSWORD");
+        if (email == null || email.trim().isEmpty() || password == null || password.trim().isEmpty()) {
+            log.info("LOCAL_TEST_MEMBER_EMAIL / LOCAL_TEST_MEMBER_PASSWORD 未設定，略過測試會員建立");
             return;
         }
         email = email.trim().toLowerCase();
@@ -43,7 +44,7 @@ public class LocalMemberSeeder implements CommandLineRunner {
             log.info("測試會員已存在 [{}]，略過建立", mask(email));
             return;
         }
-        Member member = new Member(email, passwordEncoder.encode("Test1234!"), "tester");
+        Member member = new Member(email, passwordEncoder.encode(password), "tester");
         memberRepository.save(member);
         log.info("local profile 建立測試會員 [{}]", mask(email));
     }

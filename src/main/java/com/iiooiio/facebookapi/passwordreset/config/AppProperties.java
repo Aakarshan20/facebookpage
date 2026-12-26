@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class AppProperties {
 
     private int tokenTtlMinutes = 30;
-    private String frontendBaseUrl = "http://localhost:8080/reset-password.html";
+    private String frontendBaseUrl = "http://localhost:8080";
     private String mailFrom = "no-reply@example.com";
     private String mailSubject = "重設密碼通知";
 

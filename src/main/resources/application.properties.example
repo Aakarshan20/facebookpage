@@ -33,7 +33,7 @@ spring.mail.properties.mail.smtp.starttls.enable=${SPRING_MAIL_STARTTLS:false}
 
 # ===== 自訂參數：密碼重設 =====
 app.password-reset.token-ttl-minutes=30
-app.password-reset.frontend-base-url=${APP_FRONTEND_BASE_URL:http://localhost:8080/reset-password.html}
+app.password-reset.frontend-base-url=${APP_FRONTEND_BASE_URL:http://localhost:8080}
 app.password-reset.mail-from=${APP_MAIL_FROM:no-reply@example.com}
 app.password-reset.mail-subject=重設密碼通知
 

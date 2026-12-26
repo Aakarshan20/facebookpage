@@ -51,7 +51,7 @@ public class PasswordResetServiceImplTest {
     public void setUp() {
         appProperties = new AppProperties();
         appProperties.setTokenTtlMinutes(30);
-        appProperties.setFrontendBaseUrl("http://localhost:8080/reset-password.html");
+        appProperties.setFrontendBaseUrl("http://localhost:8080");
         appProperties.setMailFrom("no-reply@example.com");
         appProperties.setMailSubject("重設密碼通知");
     }
@@ -93,6 +93,21 @@ public class PasswordResetServiceImplTest {
 
         verify(tokenRepository, never()).save(any());
         verify(mailSender, never()).sendResetLink(anyString(), anyString());
+    }
+
+    // frontend-base-url 帶尾端斜線時，連結不會出現重複斜線或重複路徑
+    @Test
+    public void requestResetWithTrailingSlashBaseUrlBuildsSingleResetPath() {
+        appProperties.setFrontendBaseUrl("http://localhost:8080/");
+        Member member = TestBuilders.activeMember("test@example.com");
+        when(memberRepository.findByEmail("test@example.com")).thenReturn(Optional.of(member));
+        when(tokenGenerator.generateRawToken()).thenReturn("rawToken");
+        when(tokenGenerator.sha256Hex("rawToken")).thenReturn("hash123");
+        when(tokenRepository.save(any(PasswordResetToken.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service().requestReset("test@example.com", "1.2.3.4");
+
+        verify(mailSender).sendResetLink("test@example.com", "http://localhost:8080/reset-password.html?token=rawToken");
     }
 
     // AC-13：寄信失敗只記 log，不外拋（@Async 方法內 catch）

@@ -15,7 +15,7 @@
 | **單元測試** | H2 + Mockito | **移除 H2 與 `@DataJpaTest`**：單元測試僅用 Mockito 與 `@WebMvcTest`，**不可連這台 MySQL** |
 | **測試會員建立** | Q-9~Q-15 尚未鎖定 | **@Profile("local") CommandLineRunner**，不存在才建立，email 從環境變數讀取；不做 dev-seed 端點，不用 `data.sql` |
 | **速率限制** | Bucket4j 建議 | Bucket4j **7.6.0**，以 Maven 實際解析結果為準；單機記憶體模式 |
-| **APP_FRONTEND_BASE_URL** | TBD | 本機 `http://localhost:8080/reset-password.html` |
+| **APP_FRONTEND_BASE_URL** | TBD | 本機 `http://localhost:8080` |
 | **寄件者 from** | TBD | 預設 `no-reply@example.com`，可用環境變數覆蓋；純文字信件 |
 | **寄信時機** | afterCommit | 不變；並額外規定：**寄信改為非同步（async）**：以 `@EnableAsync` 啟用、`@Async` 方法放在**獨立的 bean**（`PasswordResetMailSender`），避免從回應時間猜出 email 是否存在 |
 | **新舊密碼相同檢查** | 可選 | **不實作** |
@@ -393,7 +393,7 @@ CREATE INDEX ix_prt_expired_at ON password_reset_token (expired_at);
 | **Q-1** | **會員資料存哪？** 目前專案無 DB、無 JPA、無 User/Member entity | **MySQL（資料庫名稱固定為 `facebookpage_dev`）**，連線使用環境變數 `DB_URL`、`DB_USERNAME`、`DB_PASSWORD`；設定檔只寫佔位符，**不可寫入或印出實際密碼**；啟動應用會觸發 Flyway，**執行前也要先問我**；**單元測試不可連這台 MySQL** | 資料庫相依套件（mysql-connector-j + flyway-mysql）、Entity 設計、Migration 腳本（MySQL 語法）、測試策略 |
 | **Q-2** | **是否已有既有會員表/資料來源？** | **A. 無，全新建立** | 全新 `member` 與 `password_reset_token` 表 |
 | **Q-3** | **寄信 SMTP/供應商？憑證誰提供？** | **自訂**：本機用 Mailpit 測試寄信（SMTP localhost:1025）；正式環境走 `SPRING_MAIL_*` 環境變數；**不可動正式環境密鑰** | 需 PM/運維提供正式環境測試帳號或沙箱 |
-| **Q-4** | **重設連結導向哪個前端頁面？** | **B. 簡易靜態 HTML 頁面**；token 以 `?token=` 傳遞；本機 APP_FRONTEND_BASE_URL = `http://localhost:8080/reset-password.html` | 決定前端基底 URL、token 傳遞方式（query param） |
+| **Q-4** | **重設連結導向哪個前端頁面？** | **B. 簡易靜態 HTML 頁面**；token 以 `?token=` 傳遞；本機 APP_FRONTEND_BASE_URL = `http://localhost:8080` | 決定前端基底 URL、token 傳遞方式（query param） |
 | **Q-5** | **密碼雜湊方案** | **A. BCrypt cost=12** | `PasswordEncoder` Bean 選擇 |
 | **Q-6** | **是否要速率限制/驗證碼？** | **A. 僅 IP / Email 級速率限制**（Bucket4j 7.x，單機記憶體） | 需配置 rate-limit 參數 |
 | **Q-7** | **需不需要既有登入功能？** | **A. 無登入系統，僅做密碼重設 API** | 不引入 `spring-boot-starter-security`；僅用 `spring-security-crypto` |
@@ -428,7 +428,7 @@ CREATE INDEX ix_prt_expired_at ON password_reset_token (expired_at);
    - `spring.flyway.enabled=true`，migration 執行前需經人工同意
    - `spring.mail.*`（本機 Mailpit；正式以 `SPRING_MAIL_*` 覆寫）
    - `app.password-reset.token-ttl-minutes=30`
-   - `app.password-reset.frontend-base-url=http://localhost:8080/reset-password.html`
+   - `app.password-reset.frontend-base-url=http://localhost:8080`
    - `app.password-reset.mail-from=${APP_MAIL_FROM:no-reply@example.com}`（純文字信件）
    - rate-limit 參數（Bucket4j 7.x，單機記憶體）
 

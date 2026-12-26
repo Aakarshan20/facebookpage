@@ -72,7 +72,8 @@ public class PasswordResetServiceImpl implements PasswordResetService {
                 .plusMinutes(props.getTokenTtlMinutes());
         tokenRepository.save(new PasswordResetToken(member, tokenHash, expiredAt));
 
-        String link = props.getFrontendBaseUrl() + "?token=" + rawToken;
+        String link = props.getFrontendBaseUrl().replaceAll("/+$", "")
+                + "/reset-password.html?token=" + rawToken;
 
         // 交易提交後才寄信；寄信交由獨立 bean PasswordResetMailSender 的 @Async 方法非同步執行，
         // 避免回應時間洩漏 email 是否存在；寄信失敗只在該 bean 內記 log（AC-13）
