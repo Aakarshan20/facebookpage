@@ -89,3 +89,78 @@ JSON
 
     PowerShell 找不到 -X 參數：
     Windows 預設的 curl 是 Invoke-WebRequest 的別名。請務必使用本文件提供之 Invoke-RestMethod 指令，或改用 curl.exe -X POST ...
+
+---
+
+## 🔐 Email 重設密碼功能（多 AI Agent 開發）
+
+> 本功能僅存在於 `cc-agent` 分支，為多 Agent 開發流程的練習成果，尚未用於正式環境。
+
+### 功能
+
+* 重設連結 30 分鐘內有效，且只能使用一次
+* 密碼以 BCrypt 儲存，token 只存 SHA-256 雜湊值
+* 申請時不透露 email 是否存在
+* IP 與 email 限流、非同步寄信
+
+### 1. 環境設定
+
+需要 Java 8、MySQL 與 [Mailpit](https://github.com/axllent/mailpit)（本機收信測試）。
+
+先建立開發用資料庫：
+
+```sql
+CREATE DATABASE facebookpage_dev CHARACTER SET utf8mb4;
+```
+
+參照 `src/main/resources/application.properties.example`，將新增設定加入 `application.properties`。
+
+在 IntelliJ 的 Run Configuration 設定環境變數，Active profile 填 `local`：
+
+| 變數 | 說明 |
+|---|---|
+| `DB_URL` | 例如 `jdbc:mysql://localhost:3306/facebookpage_dev?serverTimezone=UTC` |
+| `DB_USERNAME` / `DB_PASSWORD` | 資料庫帳號密碼 |
+| `LOCAL_TEST_MEMBER_EMAIL` | 本機測試會員 email |
+| `LOCAL_TEST_MEMBER_PASSWORD` | 本機測試會員密碼 |
+
+> ⚠️ 啟動時 Flyway 會建立資料表；**自動發文排程也會一併執行**，啟動前請確認 `todo` 資料夾內容。
+
+### 2. 使用方式
+
+啟動 Mailpit 與專案後，開啟 `http://localhost:8080/reset-password.html` 申請重設，到 `http://localhost:8025` 收信。
+
+| 方法 | 路由 | 參數 (JSON) |
+|---|---|---|
+| POST | `/api/auth/password/reset-request` | `email` |
+| POST | `/api/auth/password/reset` | `token`、`newPassword`、`confirmPassword` |
+
+### 3. 多 Agent 開發流程
+
+使用 Claude Code（模型：`openrouter/free`），設定檔位於 `.claude/`。
+
+| Agent | 職責 |
+|---|---|
+| analyst | 分析需求、列出待確認問題 |
+| architect | 架構設計與任務拆解 |
+| developer | 實作 |
+| tester | 依驗收條件測試 |
+| reviewer | 程式審查 |
+
+流程：需求分析 → 人工確認 → 設計 → 人工同意 → 開發 → 測試 → 本機實測 → push。
+實際操作時主要啟用 analyst 與 architect，後續因免費額度限制由主 Agent 完成。
+
+規格與設計文件：`docs/specs/password-reset.md`、`docs/design/password-reset-design.md`
+
+### 4. 開發心得
+
+* Agent 回報完成後仍需人工驗證：曾出現依賴座標錯誤、缺少 import、測試寫錯。
+* 單元測試通過不代表功能正常：`LazyInitializationException` 是實際操作才發現的。
+* 小需求不必啟用多個 Agent，可節省時間與額度。
+
+### 5. 上線前待辦
+
+* 正式 MySQL 與寄信服務
+* 會員資料來源（目前無註冊功能）
+* 反向代理環境下的限流設定
+* 含資料庫的整合測試
