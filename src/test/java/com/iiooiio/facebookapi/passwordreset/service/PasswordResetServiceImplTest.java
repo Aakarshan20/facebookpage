@@ -139,6 +139,7 @@ public class PasswordResetServiceImplTest {
     public void confirmResetWithValidTokenUpdatesPassword() {
         when(tokenGenerator.sha256Hex(anyString())).thenReturn("hash123");
         Member member = TestBuilders.activeMember("test@example.com");
+        when(memberRepository.findById(any())).thenReturn(Optional.of(member));
         PasswordResetToken token = TestBuilders.validToken(member, "hash123");
         when(tokenRepository.findByTokenHash("hash123")).thenReturn(Optional.of(token));
         when(tokenRepository.markUsed(anyLong())).thenReturn(1);

@@ -94,13 +94,20 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             throw new PasswordMismatchException(); // → 400 confirmPassword
         }
 
+        // 在 markUsed 之前先取得會員 ID (此時 session 還在)
+        Long memberId = prt.getMember().getId();
+
         // 一次性使用 + 併發保護：受影響行數 0 代表已被他人使用（AC-15）
         int updated = tokenRepository.markUsed(prt.getId());
         if (updated == 0) {
             throw new InvalidTokenException();
         }
-        prt.getMember().setPasswordHash(passwordEncoder.encode(newPassword));
-        memberRepository.save(prt.getMember());
+
+        // 重新載入會員再更新密碼
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(InvalidTokenException::new);
+        member.setPasswordHash(passwordEncoder.encode(newPassword));
+        memberRepository.save(member);
     }
 
     private void registerAfterCommit(Runnable runnable) {

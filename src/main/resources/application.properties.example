@@ -35,7 +35,7 @@ spring.mail.properties.mail.smtp.starttls.enable=${SPRING_MAIL_STARTTLS:false}
 app.password-reset.token-ttl-minutes=30
 app.password-reset.frontend-base-url=${APP_FRONTEND_BASE_URL:http://localhost:8080}
 app.password-reset.mail-from=${APP_MAIL_FROM:no-reply@example.com}
-app.password-reset.mail-subject=重設密碼通知
+app.password-reset.mail-subject=\u91cd\u8a2d\u5bc6\u78bc\u901a\u77e5
 
 # ===== 速率限制（Bucket4j 記憶體模式）=====
 app.rate-limit.reset-request.ip.capacity=5
